@@ -1,0 +1,28 @@
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Terraform (the provider lock file IS committed)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+*.auto.tfvars
+crash.log
+
+# Backups
+backups/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Runtime
+*.log
+tmp/
+
+# Generated secrets (database password, Gitea SECRET_KEY)
+secrets/

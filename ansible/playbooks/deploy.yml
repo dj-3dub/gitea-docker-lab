@@ -1,0 +1,8 @@
+---
+- name: Deploy Gitea lab
+  hosts: project_hosts
+  become: true
+  gather_facts: true
+
+  roles:
+    - project_host
