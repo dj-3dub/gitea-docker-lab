@@ -26,7 +26,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.17.2
+          terraform_version: 1.17.3
           terraform_wrapper: false
 
       - name: make lint
@@ -42,7 +42,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.17.2
+          terraform_version: 1.17.3
           terraform_wrapper: false
 
       - name: make build
@@ -83,7 +83,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.17.2
+          terraform_version: 1.17.3
           terraform_wrapper: false
 
       - name: Build on PostgreSQL 17 with a test repository

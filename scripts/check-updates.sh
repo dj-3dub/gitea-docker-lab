@@ -5,6 +5,8 @@
 #   check-updates.sh --strict    exit 10 if anything is out of date (used by CI)
 #   check-updates.sh --markdown  print a Markdown table (used for the CI issue)
 #
+# Exits 1 if a version cannot be looked up.
+#
 # Uses the GitHub releases API (GITHUB_TOKEN raises the rate limit if set)
 # and Docker Hub for PostgreSQL major versions.
 set -euo pipefail
@@ -27,6 +29,8 @@ rows=()
 outdated=0
 add() {  # name pinned latest note
   local status="up to date"
+  # A failed lookup must not look like "up to date": CI closes the issue on that.
+  [[ -n "$2" && -n "$3" ]] || die "$1: could not determine the pinned or latest version"
   if newer "$2" "$3"; then status="UPDATE"; outdated=$((outdated + 1)); fi
   rows+=("$1|$2|$3|$status|$4")
 }

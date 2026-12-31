@@ -17,7 +17,7 @@ Terraform does **not** need to be installed. If it is missing, every Terraform s
 
 | Component | Details |
 |---|---|
-| Gitea | `docker.gitea.com/gitea:28.4.0`. Web UI on `:3000`, Git over SSH on `:2222` |
+| Gitea | `docker.gitea.com/gitea:28.5.0`. Web UI on `:3000`, Git over SSH on `:2222` |
 | PostgreSQL | `postgres:19.0-alpine`. Gitea is only created after the database is healthy. Major upgrades with `make upgrade-postgres` |
 | Terraform | `terraform/`, `kreuzwerker/docker` provider. Runs locally or in a container (`TF_MODE`) |
 | Secrets | Database password and `SECRET_KEY` in `secrets/` (mode 600), mounted read-only. **Never in Terraform state or `docker inspect`** |
