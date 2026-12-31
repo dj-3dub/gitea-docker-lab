@@ -26,7 +26,11 @@ jobs:
           set -e
           ./scripts/check-updates.sh --markdown > table.md
           cat table.md >> "$GITHUB_STEP_SUMMARY"
-          if [ "$rc" -eq 10 ]; then echo "outdated=true" >> "$GITHUB_OUTPUT"; fi
+          case "$rc" in
+            0)  echo "outdated=false" >> "$GITHUB_OUTPUT" ;;
+            10) echo "outdated=true" >> "$GITHUB_OUTPUT" ;;
+            *)  echo "check-updates.sh failed (exit $rc)" >&2; exit "$rc" ;;
+          esac
 
       - name: Open or update the tracking issue
         if: steps.check.outputs.outdated == 'true'
@@ -39,8 +43,13 @@ jobs:
             echo
             cat table.md
             echo
-            echo "To upgrade: change the version in \`.env.example\` and \`.env\`, run \`make plan\`,"
+            echo "To upgrade the repository: the versions are also set as fallback defaults, in the"
+            echo "CI workflow and in the README. Find every place with"
+            echo "\`git grep -nF '<pinned version>'\` and change them together."
+            echo
+            echo "To upgrade a running lab: change the version in its \`.env\`, run \`make plan\`,"
             echo "then \`make update\` (takes a backup first)."
+            echo
             echo "See [docs/operations.md](../blob/main/docs/operations.md) before a PostgreSQL major upgrade."
             echo
             echo "_Updated $(date -u +%Y-%m-%d) by the check-updates workflow._"
@@ -50,4 +59,15 @@ jobs:
             gh issue edit "$number" --body-file body.md
           else
             gh issue create --title "$title" --body-file body.md
+          fi
+
+      - name: Close the tracking issue when everything is up to date
+        if: steps.check.outputs.outdated == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Image version updates available"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue close "$number" --comment "All pinned versions are up to date."
           fi

@@ -23,10 +23,10 @@ Example: to keep the web UI off the LAN, set `GITEA_HTTP_BIND=127.0.0.1`, then r
 
 ## Upgrading Gitea
 
-`make check-updates` shows which pinned versions are behind. A weekly CI job also opens (or updates) a GitHub issue when something is out of date.
+`make check-updates` shows which pinned versions are behind. A weekly CI job also opens (or updates) a GitHub issue when something is out of date, and closes it once everything is current.
 
 1. Read the [Gitea release notes](https://blog.gitea.com/) for breaking changes. Gitea moved from 1.x to a new numbering scheme after 1.27 (28.0.0, 28.1.0, …), so 1.27 → 28 is a major upgrade.
-2. Set `GITEA_VERSION` in `.env` (and in `.env.example`, so new installs get it too).
+2. Set `GITEA_VERSION` in `.env`. To change the repository's default for new installs too, update every place `git grep -nF '<old version>'` finds.
 3. Run `make plan` to confirm that only the Gitea image and container change.
 4. Run `make update`. It takes a backup and then applies. Gitea runs its database migrations on startup.
 5. `make health`

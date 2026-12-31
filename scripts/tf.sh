@@ -93,6 +93,6 @@ docker run --rm "${tty_args[@]}" \
   -e HOME=/tmp \
   -e TF_IN_AUTOMATION=1 \
   "${env_args[@]}" \
-  "hashicorp/terraform:${TERRAFORM_VERSION:-1.17.2}" "$@" || rc=$?
+  "hashicorp/terraform:${TERRAFORM_VERSION:-1.17.3}" "$@" || rc=$?
 lock_state
 exit "$rc"
