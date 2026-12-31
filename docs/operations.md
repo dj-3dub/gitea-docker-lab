@@ -33,6 +33,23 @@ Example: to keep the web UI off the LAN, set `GITEA_HTTP_BIND=127.0.0.1`, then r
 
 To roll back, set the old version, run `make up`, then `make restore BACKUP=<backup from step 4>`. Gitea migrations are not reversible, so restoring the backup is the only way back.
 
+After a major upgrade, that `make up` is expected to fail after about 3 minutes with `container failed to be in healthy state`: the old Gitea refuses to open the newer database and leaves it unchanged. Continue with `make restore`, then run `make up` once more: Terraform marked the container as failed and replaces it.
+
+### Example: Gitea 28.5.0 → 29.0.0 (tested)
+
+`make update` replaced only the Gitea image and container. Gitea ran its database migrations (358–395) on startup, and every repository, issue, comment, label, reaction, pull request, release and wiki page was unchanged afterwards. Cloning over HTTP and SSH still worked with the same host key. Rolling back to 28.5.0 as described above was tested too.
+
+The lab's own settings need no changes, but some of Gitea 29's breaking changes can affect the people and scripts using it:
+
+- API tokens in URLs (`?token=` or `?access_token=`) are ignored. Send an `Authorization: token <token>` header instead.
+- `GET /repos/{owner}/{repo}/pulls` lists only open pull requests unless `state=all` is given.
+- DSA SSH keys no longer work.
+- The login cookies were renamed, so everyone has to sign in again.
+- An hourly `repo_maintenance` job replaces `git_gc_repos`. Its first run repacks most active repositories, so expect some extra load.
+- SSH in the 29.0.0 image is [reported broken](https://github.com/go-gitea/gitea/issues/41305) on hosts with very old kernels, such as Synology DSM 7.4 (kernel 4.4).
+
+Warnings about nullable columns in the `reaction` table are a [known Gitea issue](https://github.com/go-gitea/gitea/issues/41291).
+
 ### Example: Gitea 1.27.3 → 28.4.0 (tested)
 
 `make plan` showed only the Gitea image and container being replaced. `make update` took a backup, Gitea ran its database migrations (343–350) on startup, and every repository, issue, comment, label and commit was unchanged afterwards. Gitea 28's two breaking changes don't affect this lab: the git egress proxy only matters if you set migration or webhook host lists, and Actions run retention only matters if you use Gitea Actions.

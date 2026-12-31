@@ -17,7 +17,7 @@ variable "running" {
 variable "gitea_version" {
   description = "Gitea image tag (GITEA_VERSION)."
   type        = string
-  default     = "28.5.0"
+  default     = "29.0.0"
 }
 
 variable "postgres_version" {
